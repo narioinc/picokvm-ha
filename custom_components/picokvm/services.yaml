@@ -1,0 +1,244 @@
+type_text:
+  name: Type text
+  description: Type a US-ASCII string into the host attached to the PicoKVM via USB HID keyboard emulation.
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    text:
+      name: Text
+      description: Printable US-ASCII string to type (supports spaces, tabs, and newlines).
+      required: true
+      example: "hello world\n"
+      selector:
+        text:
+          multiline: true
+    delay_ms:
+      name: Delay (ms)
+      description: Delay in milliseconds between successive characters.
+      required: false
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 1
+          unit_of_measurement: ms
+
+key_press:
+  name: Press key
+  description: Press and release a single named key (e.g., Enter, Esc, F2, ArrowUp, Del).
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    key:
+      name: Key
+      description: Case-insensitive key name from the USB HID keyboard table.
+      required: true
+      example: "Enter"
+      selector:
+        text:
+
+key_combo:
+  name: Send key combination
+  description: Press and release a modifier + key combination (e.g., Ctrl+Alt+Del, Win+L).
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    combo:
+      name: Key combination
+      description: Plus-separated modifiers and final key.
+      required: true
+      example: "Ctrl+Alt+Del"
+      selector:
+        text:
+
+click:
+  name: Mouse click
+  description: Click at absolute HID pointer coordinates (0 to 32767 per axis).
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    x:
+      name: X coordinate
+      description: Horizontal HID absolute coordinate (0-32767).
+      required: true
+      example: 16384
+      selector:
+        number:
+          min: 0
+          max: 32767
+          mode: box
+    y:
+      name: Y coordinate
+      description: Vertical HID absolute coordinate (0-32767).
+      required: true
+      example: 16384
+      selector:
+        number:
+          min: 0
+          max: 32767
+          mode: box
+    button:
+      name: Mouse button
+      description: Which mouse button to click.
+      required: false
+      default: left
+      selector:
+        select:
+          options:
+            - left
+            - right
+            - middle
+
+send_wol:
+  name: Send Wake-on-LAN
+  description: Broadcast a Wake-on-LAN magic packet from the PicoKVM network interface.
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    mac_address:
+      name: MAC address
+      description: Target host NIC MAC address.
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+
+mount_http:
+  name: Mount HTTP virtual media
+  description: Mount a remote ISO or disk image over HTTP/HTTPS.
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    url:
+      name: Image URL
+      description: HTTP/HTTPS URL of the ISO or disk image.
+      required: true
+      example: "http://192.168.1.10/installer.iso"
+      selector:
+        text:
+          type: url
+    mode:
+      name: Mode
+      description: Virtual media emulation mode.
+      required: false
+      default: cdrom
+      selector:
+        select:
+          options:
+            - cdrom
+            - disk
+
+mount_storage:
+  name: Mount storage virtual media
+  description: Mount an image already stored on the PicoKVM local storage.
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    filename:
+      name: Filename
+      description: Image filename on PicoKVM storage.
+      required: true
+      example: "ubuntu.iso"
+      selector:
+        text:
+    mode:
+      name: Mode
+      description: Virtual media emulation mode.
+      required: false
+      default: cdrom
+      selector:
+        select:
+          options:
+            - cdrom
+            - disk
+
+mount_built_in:
+  name: Mount built-in image
+  description: Mount one of the PicoKVM firmware's built-in helper images.
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    filename:
+      name: Filename
+      description: Built-in helper image name.
+      required: true
+      selector:
+        text:
+
+unmount_image:
+  name: Unmount virtual media
+  description: Unmount any currently mounted virtual media image.
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+
+rpc:
+  name: Call raw JSON-RPC method
+  description: Invoke any PicoKVM JSON-RPC 2.0 method directly and optionally return its result.
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    method:
+      name: Method
+      description: PicoKVM JSON-RPC method name (e.g., getJigglerState, getVideoState).
+      required: true
+      example: "getJigglerState"
+      selector:
+        text:
+    params:
+      name: Parameters
+      description: Optional JSON object of named parameters.
+      required: false
+      selector:
+        object:

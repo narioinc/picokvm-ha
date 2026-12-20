@@ -1,0 +1,114 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Luckfox PicoKVM",
+        "description": "Enter the URL of your Luckfox PicoKVM device. Leave the password blank if the device is in no-password mode.",
+        "data": {
+          "url": "Device URL",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate",
+          "scan_interval": "Polling interval (seconds)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Luckfox PicoKVM",
+        "description": "The password for {url} is no longer valid. Please enter the updated password (or leave blank for no-password mode).",
+        "data": {
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Luckfox PicoKVM",
+        "description": "Update connection details for your Luckfox PicoKVM device.",
+        "data": {
+          "url": "Device URL",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate",
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the PicoKVM device. Verify the URL and network connectivity.",
+      "invalid_auth": "Invalid password. Check your PicoKVM credentials.",
+      "invalid_url": "Invalid device URL.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Luckfox PicoKVM device is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful.",
+      "unique_id_mismatch": "The device at the new URL has a different device ID."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Luckfox PicoKVM Options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "video_ready": {
+        "name": "Video signal"
+      },
+      "num_lock": {
+        "name": "Num Lock"
+      },
+      "caps_lock": {
+        "name": "Caps Lock"
+      },
+      "scroll_lock": {
+        "name": "Scroll Lock"
+      },
+      "compose": {
+        "name": "Compose LED"
+      },
+      "kana": {
+        "name": "Kana LED"
+      }
+    },
+    "sensor": {
+      "video_resolution": {
+        "name": "Video resolution"
+      },
+      "video_fps": {
+        "name": "Video frame rate"
+      },
+      "video_error": {
+        "name": "Video error"
+      },
+      "usb_state": {
+        "name": "USB gadget state"
+      },
+      "video_width": {
+        "name": "Video width"
+      },
+      "video_height": {
+        "name": "Video height"
+      }
+    },
+    "button": {
+      "power": {
+        "name": "Power button"
+      },
+      "reset": {
+        "name": "Reset button"
+      },
+      "usb_wakeup": {
+        "name": "USB wakeup"
+      },
+      "unmount_media": {
+        "name": "Unmount virtual media"
+      },
+      "reboot_device": {
+        "name": "Reboot PicoKVM"
+      }
+    }
+  }
+}
