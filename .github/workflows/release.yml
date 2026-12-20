@@ -1,0 +1,116 @@
+name: Auto Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "custom_components/**"
+      - "hacs.json"
+      - "README.md"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Semver part to increment"
+        required: true
+        default: "patch"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute next version and update manifest
+        id: version
+        env:
+          BUMP_TYPE: ${{ inputs.bump || 'patch' }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          def parse_ver(v: str) -> tuple[int, int, int]:
+              m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", v.strip())
+              if not m:
+                  return (0, 0, 0)
+              return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+
+          manifest_path = pathlib.Path("custom_components/picokvm/manifest.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          current = parse_ver(manifest.get("version", "0.1.0"))
+
+          # Also check existing git tags so we never collide with an older tag
+          tags = subprocess.check_output(["git", "tag", "--list", "v*.*.*"], text=True).splitlines()
+          for tag in tags:
+              v = parse_ver(tag)
+              if v > current:
+                  current = v
+
+          major, minor, patch = current
+          bump = os.environ.get("BUMP_TYPE", "patch")
+          if bump == "major":
+              next_ver = (major + 1, 0, 0)
+          elif bump == "minor":
+              next_ver = (major, minor + 1, 0)
+          else:
+              next_ver = (major, minor, patch + 1)
+
+          version_str = f"{next_ver[0]}.{next_ver[1]}.{next_ver[2]}"
+          tag_str = f"v{version_str}"
+
+          manifest["version"] = version_str
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+          pyproject_path = pathlib.Path("pyproject.toml")
+          if pyproject_path.exists():
+              text = pyproject_path.read_text(encoding="utf-8")
+              updated = re.sub(
+                  r'(?m)^version\s*=\s*"[^"]+"',
+                  f'version = "{version_str}"',
+                  text,
+                  count=1,
+              )
+              pyproject_path.write_text(updated, encoding="utf-8")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"version={version_str}\n")
+              fh.write(f"tag={tag_str}\n")
+          print(f"Bumped version to {version_str} ({tag_str})")
+          PY
+
+      - name: Commit version bump and push tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add custom_components/picokvm/manifest.json pyproject.toml
+          git commit -m "chore(release): ${{ steps.version.outputs.tag }}"
+          git tag -a "${{ steps.version.outputs.tag }}" -m "Release ${{ steps.version.outputs.tag }}"
+          git push origin main --follow-tags
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --title "${{ steps.version.outputs.tag }}" \
+            --generate-notes
