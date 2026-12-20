@@ -97,6 +97,9 @@
       "power": {
         "name": "Power button"
       },
+      "power_long": {
+        "name": "Power off (long press)"
+      },
       "reset": {
         "name": "Reset button"
       },

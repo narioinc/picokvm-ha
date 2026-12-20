@@ -1,3 +1,26 @@
+power_long_press:
+  name: Power off (long press)
+  description: Hold the ATX power button line high for a configurable duration (default 6 seconds) to force power off, then release it.
+  fields:
+    device_id:
+      name: PicoKVM device
+      description: Target PicoKVM device (optional if only one is configured).
+      required: false
+      selector:
+        device:
+          integration: picokvm
+    duration:
+      name: Hold duration (seconds)
+      description: How long to hold the power button pressed before releasing.
+      required: false
+      default: 6
+      selector:
+        number:
+          min: 1
+          max: 15
+          step: 0.5
+          unit_of_measurement: s
+
 type_text:
   name: Type text
   description: Type a US-ASCII string into the host attached to the PicoKVM via USB HID keyboard emulation.

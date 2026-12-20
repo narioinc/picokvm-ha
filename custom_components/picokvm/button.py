@@ -38,6 +38,12 @@ BUTTON_DESCRIPTIONS: tuple[PicoKVMButtonEntityDescription, ...] = (
         press_fn=lambda client: client.async_trigger_power(),
     ),
     PicoKVMButtonEntityDescription(
+        key="power_long",
+        translation_key="power_long",
+        icon="mdi:power-off",
+        press_fn=lambda client: client.async_trigger_power_long(),
+    ),
+    PicoKVMButtonEntityDescription(
         key="reset",
         translation_key="reset",
         device_class=ButtonDeviceClass.RESTART,

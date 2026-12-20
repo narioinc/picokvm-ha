@@ -28,7 +28,13 @@ LOGIN_PATH: Final = "/auth/login-local"
 MEDIA_MODE_CDROM: Final = "cdrom"
 MEDIA_MODE_DISK: Final = "disk"
 
+# Power defaults
+DEFAULT_POWER_LONG_PRESS_DURATION: Final = 6.0
+MIN_POWER_LONG_PRESS_DURATION: Final = 1.0
+MAX_POWER_LONG_PRESS_DURATION: Final = 15.0
+
 # Service names
+SERVICE_POWER_LONG_PRESS: Final = "power_long_press"
 SERVICE_TYPE_TEXT: Final = "type_text"
 SERVICE_KEY_PRESS: Final = "key_press"
 SERVICE_KEY_COMBO: Final = "key_combo"
@@ -55,3 +61,4 @@ ATTR_MODE: Final = "mode"
 ATTR_FILENAME: Final = "filename"
 ATTR_METHOD: Final = "method"
 ATTR_PARAMS: Final = "params"
+ATTR_DURATION: Final = "duration"

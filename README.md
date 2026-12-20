@@ -19,12 +19,14 @@ This integration implements the Luckfox PicoKVM **JSON-RPC 2.0** (`POST /api/rpc
   - USB Gadget State (`configured`, `suspended`, `not attached`, ...)
   - Optional diagnostic Video Width & Height (`px`)
 - **Buttons**:
-  - Power Button (`triggerPower`)
+  - Power Button (`triggerPower`, short press)
+  - Power Off (Long Press) (`setIOStatus` high for 6 s, then low — ATX force power off)
   - Reset Button (`triggerReset`)
   - USB Wakeup (`sendUsbWakeupSignal`)
   - Unmount Virtual Media (`unmountImage`)
   - Reboot PicoKVM (`reboot`)
 - **Services** (usable in automations and scripts):
+  - `picokvm.power_long_press` — Hold ATX power button for a custom duration (1–15 s, default 6 s)
   - `picokvm.type_text` — Type US-ASCII strings via USB HID keyboard emulation
   - `picokvm.key_press` — Press a single named key (`Enter`, `Esc`, `F2`, `ArrowUp`, etc.)
   - `picokvm.key_combo` — Send modifier combinations (`Ctrl+Alt+Del`, `Win+L`, etc.)

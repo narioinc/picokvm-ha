@@ -12,7 +12,12 @@ from typing import Any, Literal
 
 import aiohttp
 
-from .const import DEFAULT_TIMEOUT, LOGIN_PATH, RPC_PATH
+from .const import (
+    DEFAULT_POWER_LONG_PRESS_DURATION,
+    DEFAULT_TIMEOUT,
+    LOGIN_PATH,
+    RPC_PATH,
+)
 from .exceptions import (
     PicoKVMAuthError,
     PicoKVMConnectionError,
@@ -235,6 +240,26 @@ class PicoKVMClient:
     async def async_trigger_power(self) -> None:
         """Trigger a short press of the ATX power button."""
         await self.async_rpc("triggerPower")
+
+    async def async_set_io_status(
+        self, io_name: Literal["power", "reset"], status: bool
+    ) -> None:
+        """Set the raw ATX IO output line (``power`` or ``reset``) high or low."""
+        if io_name not in ("power", "reset"):
+            raise ValueError(f"Unsupported IO line: {io_name!r}")
+        await self.async_rpc("setIOStatus", ioName=io_name, status=status)
+
+    async def async_trigger_power_long(
+        self, duration: float = DEFAULT_POWER_LONG_PRESS_DURATION
+    ) -> None:
+        """Hold the ATX power button high for ``duration`` seconds, then release."""
+        if duration <= 0:
+            raise ValueError(f"duration must be > 0 (got {duration})")
+        await self.async_set_io_status("power", True)
+        try:
+            await asyncio.sleep(duration)
+        finally:
+            await self.async_set_io_status("power", False)
 
     async def async_trigger_reset(self) -> None:
         """Trigger a short press of the ATX reset button."""

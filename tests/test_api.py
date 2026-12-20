@@ -258,6 +258,24 @@ async def test_power_media_wol_and_hid_wire_payloads(aiohttp_server: Any) -> Non
     assert ("keyboardReport", {"modifier": 0x02, "keys": [0x0B]}) in by_method
 
 
+async def test_power_long_press_sets_high_then_low(aiohttp_server: Any) -> None:
+    mock, base_url = await _start_server(aiohttp_server, password=None)
+
+    async with PicoKVMClient(base_url) as client:
+        await client.async_trigger_power_long(duration=0.01)
+
+        with pytest.raises(ValueError):
+            await client.async_trigger_power_long(duration=0)
+        with pytest.raises(ValueError):
+            await client.async_set_io_status("invalid", True)  # type: ignore[arg-type]
+
+    io_calls = [(c["method"], c.get("params")) for c in mock.rpc_calls]
+    assert io_calls == [
+        ("setIOStatus", {"ioName": "power", "status": True}),
+        ("setIOStatus", {"ioName": "power", "status": False}),
+    ]
+
+
 async def test_hid_validation_errors(aiohttp_server: Any) -> None:
     _, base_url = await _start_server(aiohttp_server, password=None)
 

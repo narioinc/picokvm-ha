@@ -25,6 +25,7 @@ from .const import (
     ATTR_COMBO,
     ATTR_DELAY_MS,
     ATTR_DEVICE_ID,
+    ATTR_DURATION,
     ATTR_FILENAME,
     ATTR_KEY,
     ATTR_MAC_ADDRESS,
@@ -39,17 +40,21 @@ from .const import (
     CONF_SCAN_INTERVAL,
     CONF_URL,
     CONF_VERIFY_SSL,
+    DEFAULT_POWER_LONG_PRESS_DURATION,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
+    MAX_POWER_LONG_PRESS_DURATION,
     MEDIA_MODE_CDROM,
     MEDIA_MODE_DISK,
+    MIN_POWER_LONG_PRESS_DURATION,
     SERVICE_CLICK,
     SERVICE_KEY_COMBO,
     SERVICE_KEY_PRESS,
     SERVICE_MOUNT_BUILT_IN,
     SERVICE_MOUNT_HTTP,
     SERVICE_MOUNT_STORAGE,
+    SERVICE_POWER_LONG_PRESS,
     SERVICE_RPC,
     SERVICE_SEND_WOL,
     SERVICE_TYPE_TEXT,
@@ -74,6 +79,7 @@ PLATFORMS: list[Platform] = [
 ]
 
 _ALL_SERVICES: tuple[str, ...] = (
+    SERVICE_POWER_LONG_PRESS,
     SERVICE_TYPE_TEXT,
     SERVICE_KEY_PRESS,
     SERVICE_KEY_COMBO,
@@ -200,6 +206,21 @@ def _async_register_services(hass: HomeAssistant) -> None:
     if hass.services.has_service(DOMAIN, SERVICE_TYPE_TEXT):
         return
 
+    async def _handle_power_long_press(call: ServiceCall) -> None:
+        coordinator = _resolve_coordinator(hass, call)
+        duration: float = float(
+            call.data.get(ATTR_DURATION, DEFAULT_POWER_LONG_PRESS_DURATION)
+        )
+        try:
+            await coordinator.client.async_trigger_power_long(duration=duration)
+        except ValueError as err:
+            raise ServiceValidationError(str(err)) from err
+        except PicoKVMError as err:
+            raise HomeAssistantError(
+                f"Failed to execute power long press: {err}"
+            ) from err
+        await coordinator.async_request_refresh()
+
     async def _handle_type_text(call: ServiceCall) -> None:
         coordinator = _resolve_coordinator(hass, call)
         try:
@@ -302,6 +323,25 @@ def _async_register_services(hass: HomeAssistant) -> None:
             raise HomeAssistantError(f"RPC {method!r} failed: {err}") from err
         return {"result": result}
 
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_POWER_LONG_PRESS,
+        _handle_power_long_press,
+        schema=vol.Schema(
+            {
+                vol.Optional(ATTR_DEVICE_ID): cv.string,
+                vol.Optional(
+                    ATTR_DURATION, default=DEFAULT_POWER_LONG_PRESS_DURATION
+                ): vol.All(
+                    vol.Coerce(float),
+                    vol.Range(
+                        min=MIN_POWER_LONG_PRESS_DURATION,
+                        max=MAX_POWER_LONG_PRESS_DURATION,
+                    ),
+                ),
+            }
+        ),
+    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_TYPE_TEXT,
