@@ -299,10 +299,15 @@ def test_integration_metadata_files() -> None:
     assert manifest["domain"] == "picokvm"
     assert manifest["config_flow"] is True
     assert manifest["requirements"] == []
+    assert manifest["categories"]
     # Hassfest requires domain, name first, remaining keys sorted alphabetically.
     keys = list(manifest.keys())
     assert keys[:2] == ["domain", "name"]
     assert keys[2:] == sorted(keys[2:])
+
+    brand_dir = _PKG_DIR / "brand"
+    for filename in ("icon.png", "icon@2x.png", "logo.png", "logo@2x.png"):
+        assert (brand_dir / filename).is_file()
 
     strings = json.loads((_PKG_DIR / "strings.json").read_text(encoding="utf-8"))
     en = json.loads((_PKG_DIR / "translations" / "en.json").read_text(encoding="utf-8"))

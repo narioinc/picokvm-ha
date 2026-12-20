@@ -1,0 +1,31 @@
+name: Bug Report
+description: Report a bug with the Luckfox PicoKVM integration
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant Version
+      placeholder: "e.g., 2026.12.2"
+    validations:
+      required: true
+  - type: input
+    id: integration_version
+    attributes:
+      label: Integration Version
+      placeholder: "e.g., 0.1.2"
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics / Logs
+      description: Paste relevant Home Assistant logs or redacted diagnostics (Settings -> Devices & Services -> Luckfox PicoKVM -> Download diagnostics).
+      render: text

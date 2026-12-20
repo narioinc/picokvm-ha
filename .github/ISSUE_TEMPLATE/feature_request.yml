@@ -1,0 +1,16 @@
+name: Feature Request
+description: Suggest a new entity, service, or PicoKVM RPC feature
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Feature Description
+      description: Describe the PicoKVM feature or Home Assistant entity/service you would like added.
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use Case
+      description: How would you use this in Home Assistant dashboards or automations?

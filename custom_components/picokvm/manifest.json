@@ -1,6 +1,10 @@
 {
   "domain": "picokvm",
   "name": "Luckfox PicoKVM",
+  "categories": [
+    "computers_network.nas_servers",
+    "diy_makers.boards_hardware"
+  ],
   "codeowners": [
     "@narioinc"
   ],
